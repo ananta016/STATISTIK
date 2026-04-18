@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Statistik Deskriptif</title>
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --container-bg: rgba(30, 33, 50, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #e0e5ff;
+            --text-muted: #9ba3c4;
+            --accent-glow: rgba(79, 172, 254, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at top left, #1f2235, #0d0f18);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: var(--container-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #b8c1ec;
+        }
+
+        input, textarea {
+            background: rgba(15, 17, 26, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+            background: rgba(15, 17, 26, 0.8);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            gap: 8px;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #0b0c10;
+            width: 100%;
+            margin-top: 1rem;
+            box-shadow: 0 8px 16px var(--accent-glow);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .result-container {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .hidden { display: none; }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            color: #e0e5ff;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 17, 26, 0.6);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            font-weight: 600;
+            color: #b8c1ec;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #e0e5ff;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        
+        tr:hover td { 
+            background: rgba(255, 255, 255, 0.02); 
+        }
+
+        /* SVG icon styling for the button */
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Kalkulator Statistik</h1>
+            <p>Standar deviasi sampel (n-1) • Akurasi tinggi tanpa pembulatan pertengahan</p>
+        </header>
+
+        <main>
+            <div class="input-group">
+                <label for="kelas">Nama Kelas / Kategori</label>
+                <input type="text" id="kelas" placeholder="Contoh: Kelas A">
+            </div>
+
+            <div class="input-group">
+                <label for="lakiLaki">Grup 1 (Laki-laki)</label>
+                <textarea id="lakiLaki" placeholder="Masukkan angka dipisahkan oleh koma (Contoh: 12.5, 13.2, 11)"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="perempuan">Grup 2 (Perempuan)</label>
+                <textarea id="perempuan" placeholder="Masukkan angka dipisahkan oleh koma (Contoh: 15.1, 14.5, 16)"></textarea>
+            </div>
+
+            <button id="hitungBtn" class="btn primary-btn">
+                <svg viewBox="0 0 24 24" class="icon" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                Hitung Statistik
+            </button>
+
+            <div id="resultContainer" class="result-container hidden">
+                <div class="result-header">
+                    <h2 id="resultTitle">Hasil Statistik</h2>
+                    <button id="copyBtn" class="btn secondary-btn" title="Salin agar mudah di-paste ke MS Word">
+                        <svg viewBox="0 0 24 24" class="icon" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        Copy ke Word
+                    </button>
+                </div>
+                
+                <div class="table-wrapper">
+                    <!-- ID diberikan ke tabel agar mudah diseleksi oleh kode untuk disalin -->
+                    <table id="resultTable" border="1" style="border-collapse: collapse; width: 100%;">
+                        <thead>
+                            <tr style="text-align: center;">
+                                <th style="padding: 8px;">Kelompok</th>
+                                <th style="padding: 8px;">N</th>
+                                <th style="padding: 8px;">Mean</th>
+                                <th style="padding: 8px;">Std Deviation</th>
+                                <th style="padding: 8px;">Min</th>
+                                <th style="padding: 8px;">Max</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultBody" style="text-align: center;">
+                            <!-- Data akan dimuat melalui JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.85rem; color: var(--accent-glow);">
+                    *Tabel bagian ini disembunyikan style warna gelapnya saat di-copy 
+                    agar warna di Word menyesuaikan dengan baik (tulisan hitam, tabel rapi).*
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Membaca string dan mengubahnya menjadi array angka (filter yang error/kosong)
+        function parseData(inputStr) {
+            if (!inputStr.trim()) return [];
+            return inputStr.split(',')
+                .map(s => parseFloat(s.trim()))
+                .filter(n => !isNaN(n));
+        }
+
+        // Kalkulasi Statistik
+        function calcStats(data) {
+            if (data.length === 0) return {n: 0, mean: '-', std_dev: '-', min: '-', max: '-'};
+            
+            let n = data.length;
+            let sum = data.reduce((a, b) => a + b, 0);
+            let mean = sum / n;
+            
+            let std_dev = 0;
+            if (n > 1) {
+                // Std deviasi sampel (dibagi n - 1)
+                let variance = data.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1);
+                std_dev = Math.sqrt(variance);
+            }
+            
+            let min = Math.min(...data);
+            let max = Math.max(...data);
+            
+            return {
+                n: n,
+                mean: mean.toFixed(2),
+                std_dev: (std_dev === 0 && n === 1) ? '0.00' : std_dev.toFixed(2),
+                min: min.toFixed(2),
+                max: max.toFixed(2)
+            };
+        }
+
+        document.getElementById('hitungBtn').addEventListener('click', () => {
+            const kelas = document.getElementById('kelas').value.trim() || 'Tanpa Nama';
+            const strLaki = document.getElementById('lakiLaki').value;
+            const strPerempuan = document.getElementById('perempuan').value;
+
+            const dataLaki = parseData(strLaki);
+            const dataPer = parseData(strPerempuan);
+
+            const statLaki = calcStats(dataLaki);
+            const statPer = calcStats(dataPer);
+
+            // Memperbarui Judul Hasil
+            document.getElementById('resultTitle').textContent = `Hasil Statistik: ${kelas}`;
+
+            // Mengisi Tabel
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td style="padding: 8px; font-weight: bold;">Laki-laki</td>
+                    <td style="padding: 8px;">${statLaki.n}</td>
+                    <td style="padding: 8px;">${statLaki.mean}</td>
+                    <td style="padding: 8px;">${statLaki.std_dev}</td>
+                    <td style="padding: 8px;">${statLaki.min}</td>
+                    <td style="padding: 8px;">${statLaki.max}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: bold;">Perempuan</td>
+                    <td style="padding: 8px;">${statPer.n}</td>
+                    <td style="padding: 8px;">${statPer.mean}</td>
+                    <td style="padding: 8px;">${statPer.std_dev}</td>
+                    <td style="padding: 8px;">${statPer.min}</td>
+                    <td style="padding: 8px;">${statPer.max}</td>
+                </tr>
+            `;
+
+            // Menampilkan bagian hasil
+            document.getElementById('resultContainer').classList.remove('hidden');
+            
+            // Tidak perlu lagi override warna di sini karena sudah diatur rapi oleh CSS Class.
+        });
+
+        // Copy ke Word Logic
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const table = document.getElementById('resultTable');
+            
+            // Modifikasi khusus sebelum copy ke Word agar jadi warna hitam dengan background abu-abu
+            const allTh = document.querySelectorAll('#resultTable th');
+            const allTd = document.querySelectorAll('#resultTable td');
+            
+            allTh.forEach(th => {
+               th.setAttribute('data-old-bg', th.style.backgroundColor || '');
+               th.setAttribute('data-old-color', th.style.color || '');
+               th.style.backgroundColor = '#f2f2f2';
+               th.style.color = '#000';
+            });
+            allTd.forEach(td => {
+               td.setAttribute('data-old-color', td.style.color || '');
+               td.style.color = '#000';
+            });
+
+            // Lakukan pemilihan (selection)
+            const range = document.createRange();
+            range.selectNode(table);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+
+            try {
+                document.execCommand('copy');
+                alert("Tabel berhasil disalin!\nSekarang Anda bisa langsung tekan (Ctrl + V) di dokumen MS Word.");
+            } catch (err) {
+                alert("Gagal menyalin secara otomatis, silakan seleksi tabel secara manual dan klik kanan -> Copy.");
+            }
+
+            // Kembalikan style seperti semula untuk tampilan Web
+            window.getSelection().removeAllRanges();
+            allTh.forEach(th => {
+               th.style.backgroundColor = th.getAttribute('data-old-bg');
+               th.style.color = th.getAttribute('data-old-color');
+            });
+            allTd.forEach(td => {
+               td.style.color = td.getAttribute('data-old-color');
+            });
+        });
+    </script>
+</body>
+</html>
